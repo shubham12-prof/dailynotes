@@ -20,6 +20,11 @@ export default function WritePage() {
         Note <span className="muted">(Markdown works)</span>
         <textarea name="body" required rows={12} />
       </label>
+      <label className="check">
+        <input name="publish" type="checkbox" defaultChecked />
+        Commit and push to GitHub
+      </label>
+      <button type="submit">Save note</button>
       <button type="submit">Save note</button>
     </form>
   );

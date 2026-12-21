@@ -156,3 +156,12 @@ img {
   justify-self: start;
   padding: 0.55rem 1.25rem;
 }
+
+.write-form .check {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+.write-form .check input {
+  padding: 0;
+}

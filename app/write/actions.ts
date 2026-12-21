@@ -2,9 +2,25 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { redirect } from "next/navigation";
 
+const run = promisify(execFile);
 const pad = (n: number) => String(n).padStart(2, "0");
+
+// Commit just this note and push it. If anything fails (no internet, no remote),
+// the note is still saved on your computer.
+async function publish(file: string, title: string) {
+  const git = (...args: string[]) => run("git", args, { cwd: process.cwd() });
+  try {
+    await git("add", "--", file);
+    await git("commit", "-m", `Add note: ${title}`, "--", file);
+    await git("push");
+  } catch (error) {
+    console.error("Saved the note, but could not push to GitHub:", error);
+  }
+}
 
 export async function savePost(formData: FormData) {
   // Writing files only works on your own computer, never on the live site.
@@ -41,6 +57,10 @@ export async function savePost(formData: FormData) {
     path.join(dir, `${slug}.md`),
     `---\ntitle: ${JSON.stringify(title)}\ndate: ${date}\n---\n\n${body}\n`,
   );
+
+  if (formData.get("publish") === "on") {
+    await publish(path.join("posts", `${slug}.md`), title);
+  }
 
   redirect(`/posts/${slug}`);
 }
