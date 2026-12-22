@@ -25,7 +25,6 @@ export default function WritePage() {
         Commit and push to GitHub
       </label>
       <button type="submit">Save note</button>
-      <button type="submit">Save note</button>
     </form>
   );
 }
