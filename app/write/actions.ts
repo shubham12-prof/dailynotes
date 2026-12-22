@@ -7,20 +7,24 @@ import { promisify } from "node:util";
 import { redirect } from "next/navigation";
 
 const run = promisify(execFile);
-const pad = (n: number) => String(n).padStart(2, "0");
 
 // Commit just this note and push it. If anything fails (no internet, no remote),
 // the note is still saved on your computer.
-async function publish(file: string, title: string) {
+async function publish(file: string, message: string) {
   const git = (...args: string[]) => run("git", args, { cwd: process.cwd() });
   try {
     await git("add", "--", file);
-    await git("commit", "-m", `Add note: ${title}`, "--", file);
+    await git("commit", "-m", message, "--", file);
     await git("push");
   } catch (error) {
-    console.error("Saved the note, but could not push to GitHub:", error);
+    console.error(
+      "Saved on your computer, but could not push to GitHub:",
+      error,
+    );
   }
 }
+
+const pad = (n: number) => String(n).padStart(2, "0");
 
 export async function savePost(formData: FormData) {
   // Writing files only works on your own computer, never on the live site.
@@ -59,8 +63,27 @@ export async function savePost(formData: FormData) {
   );
 
   if (formData.get("publish") === "on") {
-    await publish(path.join("posts", `${slug}.md`), title);
+    await publish(path.join("posts", `${slug}.md`), `Add note: ${title}`);
   }
 
   redirect(`/posts/${slug}`);
+}
+
+export async function deletePost(slug: string) {
+  if (process.env.NODE_ENV !== "development") {
+    throw new Error(
+      "Deleting notes is only available when running npm run dev.",
+    );
+  }
+  // Only plain note names, so nothing outside posts/ can be touched.
+  if (!/^[\p{L}\p{N}-]+$/u.test(slug)) return;
+
+  const relative = path.join("posts", `${slug}.md`);
+  const file = path.join(process.cwd(), relative);
+  if (!fs.existsSync(file)) return;
+
+  fs.unlinkSync(file);
+  await publish(relative, `Remove note: ${slug}`);
+
+  redirect("/");
 }

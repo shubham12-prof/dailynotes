@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, getPost, getPosts, toHtml } from "@/lib/posts";
+import DeleteButton from "./delete-button";
 export const instant = false;
 type Props = { params: Promise<{ slug: string }> };
 
@@ -25,6 +26,7 @@ export default async function PostPage({ params }: Props) {
       <h1>{post.title}</h1>
       {/* The Markdown is your own files, so rendering it as HTML is safe. */}
       <div dangerouslySetInnerHTML={{ __html: toHtml(post.content) }} />
+      {process.env.NODE_ENV === "development" && <DeleteButton slug={slug} />}
       <p className="back">
         <Link href="/">← All notes</Link>
       </p>

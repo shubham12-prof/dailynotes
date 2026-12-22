@@ -165,3 +165,14 @@ img {
 .write-form .check input {
   padding: 0;
 }
+.danger {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: #b3261e;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  margin-top: 2rem;
+  padding: 0.4rem 0.9rem;
+}
